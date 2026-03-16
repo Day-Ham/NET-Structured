@@ -1,23 +1,21 @@
+using FirstAppUdemy;
 using Microsoft.Extensions.Primitives;
 using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddTransient<MyCustomMiddleware>();
 var app = builder.Build();
 
-//app.MapGet("/", () => "Hello World!");
-
-app.Run(async (HttpContext context) =>
-{
-    System.IO.StreamReader reader = new StreamReader(context.Request.Body);
-    string body = await reader.ReadToEndAsync();
-    
-    Dictionary<string,StringValues>query=Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(body);
-
-
-
-
+app.Use(async (HttpContext context, RequestDelegate next) => {
+    await context.Response.WriteAsync("hello");
+    await next(context);
 
 });
+app.Use(async (HttpContext context, RequestDelegate next) => {
+    await context.Response.WriteAsync("hello again");
+    await next(context);
+});
 
-
+//app.UseMiddleware<MyCustomMiddleware>();
+app.UseMyCustomMiddleware();
 app.Run();
